@@ -2,7 +2,7 @@
 import '@fontsource/forum/latin-400.css';
 import '@fontsource-variable/dm-sans/wght.css';
 import '../styles/site.css';
-import { Menu, X, Phone, Mail, MapPin } from '@lucide/astro';
+import { Menu, X, Phone, Mail, MapPin, MessageSquare } from '@lucide/astro';
 import { site, nav } from '../data/site.ts';
 import { rooms } from '../data/rooms.ts';
 import { photoUrl } from '../data/photos.ts';
@@ -50,7 +50,7 @@ const business = {
     <header class="site-header">
       <div class="wrap header-row">
         <a class="brand" href={`${base}/`} aria-label="Villa Grande, home">
-          <img src={`${base}/crest-navy.svg`} alt="" width="1416" height="792" />
+          <img src={`${base}/crest-deep.svg`} alt="" width="1416" height="792" />
           <span class="brand-name" aria-hidden="true">Villa Grande<small>Luxury Accommodation</small></span>
         </a>
         <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><Menu class="i-open" size={26} aria-hidden="true" /><X class="i-close" size={26} aria-hidden="true" /></button>
@@ -65,24 +65,29 @@ const business = {
 
     <footer class="footer">
       <div class="wrap footer-grid">
-        <div>
-          <img class="footer-crest" src={`${base}/crest.svg`} alt="Villa Grande crest" width="1416" height="792" loading="lazy" />
+        <div class="footer-brand">
+          <a class="brand" href={`${base}/`} aria-label="Villa Grande, home">
+            <img src={`${base}/crest.svg`} alt="" width="1416" height="792" loading="lazy" />
+            <span class="brand-name" aria-hidden="true">Villa Grande<small>Luxury Accommodation</small></span>
+          </a>
           <p>Individually styled rooms around a palm garden in Welkom.</p>
           <a class="btn btn-gold" href={`${base}/book/`}>Book now</a>
         </div>
         <nav aria-label="Rooms">
           <h2>Rooms</h2>
           {rooms.map((r) => <a href={`${base}/rooms/${r.slug}/`}>{r.name}</a>)}
+          <a href={`${base}/rooms/`}>Compare rates</a>
         </nav>
         <nav aria-label="Explore">
           <h2>Explore</h2>
-          {nav.filter((n) => n.label !== 'Rooms').map((n) => <a href={to(n.href)}>{n.label}</a>)}
+          {nav.filter((n) => n.label !== 'Rooms' && n.label !== 'Contact').map((n) => <a href={to(n.href)}>{n.label}</a>)}
         </nav>
         <div>
           <h2>Contact</h2>
           <a href={`tel:+${site.phoneIntl}`}><Phone size={18} aria-hidden="true" /><span class="num">{site.phoneDisplay}</span></a>
           <a href={`mailto:${site.email}`}><Mail size={18} aria-hidden="true" /><span>{site.email}</span></a>
           <a href={site.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /><span>{site.street}, {site.suburb}, {site.town}</span></a>
+          <a href={to('#contact')}><MessageSquare size={18} aria-hidden="true" /><span>Send us a message</span></a>
         </div>
       </div>
       <div class="wrap footer-end">

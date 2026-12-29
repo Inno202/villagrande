@@ -339,17 +339,21 @@ textarea.field { resize: vertical; }
 @media (min-width: 900px) { .room-page { grid-template-columns: 1.8fr 1fr; column-gap: 2.5rem; } }
 
 /* Footer and floating button */
-.footer { padding-block: 3rem 1.5rem; background: var(--night); color: #dcdfe8; }
-.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; }
+.footer { padding-block: clamp(2.5rem, 5vw, 4.5rem) 1.25rem; background: var(--navy); color: #e3e6ee; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
 .footer-grid > div { grid-column: 1 / -1; }
-.footer-crest { width: 130px; }
-.footer-grid p { max-width: 30ch; margin-block: 1rem; }
-.footer h2 { margin-bottom: 0.3rem; font-size: 1.5rem; color: #fff; }
-.footer a:not(.btn) { display: flex; min-width: 48px; align-items: center; gap: 0.6rem; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
-.footer svg { flex: none; }
-.footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: 1.75rem; font-size: 0.93rem; }
+.footer .brand img { width: 104px; }
+.footer .brand-name { font-size: 1.95rem; color: #fff; }
+.footer .brand-name small { margin-top: 5px; font-size: 0.8rem; color: var(--gold); }
+.footer-brand p { max-width: 34ch; margin-block: 1.1rem 1.25rem; }
+.footer h2 { margin-bottom: 0.4rem; font-size: 1.5rem; color: var(--gold); }
+.footer a:not(.btn) { display: flex; min-width: 48px; align-items: center; gap: 0.7rem; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.footer svg { flex: none; color: var(--gold); }
+.footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; margin-top: clamp(1.5rem, 3vw, 2.75rem); font-size: 0.93rem; }
 .footer-end div { display: flex; gap: 1.5rem; }
-@media (min-width: 1000px) { .footer-grid > div { grid-column: auto; } .footer-grid { gap: 1.75rem; grid-template-columns: 1.3fr 1fr 0.7fr 1.5fr; } }
+@media (max-width: 599px) { .footer-brand .btn { width: 100%; } }
+@media (min-width: 700px) and (max-width: 999px) { .footer-grid { grid-template-columns: 1fr 0.7fr 1.5fr; } .footer-grid > div:last-child { grid-column: auto; } }
+@media (min-width: 1000px) { .footer-grid { grid-template-columns: 1.55fr 0.85fr 0.6fr 1.25fr; gap: 2.5rem; } .footer-grid > div { grid-column: auto; } }
 .float-book { position: fixed; z-index: 15; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 8px 20px -6px rgb(13 22 41 / 0.5); }
 @media (min-width: 1000px) { .float-book { display: none; } }
 
