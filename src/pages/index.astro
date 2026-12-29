@@ -4,10 +4,11 @@ import Photo from '../components/Photo.astro';
 import Gallery from '../components/Gallery.astro';
 import DateFields from '../components/DateFields.astro';
 import ContactForm from '../components/ContactForm.astro';
-import { ArrowRight, Pause, Play, Wifi, CarFront, AirVent, Trees, Tv, Coffee, Refrigerator, Croissant, Phone, Mail, MapPin, Clock } from '@lucide/astro';
+import { ArrowRight, Pause, Play, Wifi, CarFront, AirVent, Trees, Tv, Coffee, Refrigerator, Croissant, Phone, Mail, MapPin, Clock, ShoppingBag, Dices, Bird, Flag, LandPlot, Binoculars } from '@lucide/astro';
 import { site } from '../data/site.ts';
 import { rooms } from '../data/rooms.ts';
 import { BREAKFAST, rand } from '../lib/booking.ts';
+import { nearby } from '../data/nearby.ts';
 import type { PhotoId } from '../data/photos.ts';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const slides: PhotoId[] = ['damask-bed', 'botanical-bed', 'noir-bed', 'garden-palm'];
@@ -21,6 +22,7 @@ const facilities = [
   { icon: Refrigerator, name: 'Fridge and microwave in selected rooms' },
   { icon: Croissant, name: `Breakfast, ${rand(BREAKFAST)} per person` },
 ];
+const placeIcons = { mall: ShoppingBag, casino: Dices, birds: Bird, race: Flag, golf: LandPlot, game: Binoculars };
 const gallery: PhotoId[] = ['garden-lawn', 'damask-screen', 'botanical-robes', 'marble-vanity', 'swing-shelf', 'noir-mirror', 'damask-lounge', 'damask-bathroom', 'botanical-lounge', 'damask-shower', 'exterior-sign'];
 ---
 <Base home title="Villa Grande | Luxury accommodation in Welkom, Free State" description="Individually styled luxury rooms around a palm garden on Stateway in Welkom. See rates and book directly with Villa Grande.">
@@ -115,15 +117,20 @@ const gallery: PhotoId[] = ['garden-lawn', 'damask-screen', 'botanical-robes', '
   </section>
 
   <section class="wrap location" id="location" aria-labelledby="loc-title">
-    <div>
+    <div class="address">
       <h2 id="loc-title" class="h-xl">On Stateway, in <span class="deep">Welkom</span></h2>
-      <address>{site.street}, {site.suburb}<br />{site.town}, <span class="num">{site.postcode}</span><br />{site.province}, South Africa</address>
-      <a class="btn btn-navy" href={site.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /> Get directions</a>
+      <div>
+        <address>{site.street}, {site.suburb}<br />{site.town}, <span class="num">{site.postcode}</span><br />{site.province}, South Africa</address>
+        <a class="btn btn-navy" href={site.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /> Get directions</a>
+      </div>
     </div>
-    <dl class="near">
-      <div><dt>Goldfields Mall</dt><dd>Shops and restaurants, also on Stateway</dd></div>
-      <div><dt>Phakisa Freeway</dt><dd>The motor racing circuit on the R70 between Welkom and Odendaalsrus</dd></div>
-    </dl>
+    <h2 class="h-lg" id="nearby">Nearby <span class="deep">attractions</span></h2>
+    <ul class="nearby">
+      {nearby.map(({ icon, name, text, find }) => {
+        const Icon = placeIcons[icon];
+        return <li><a class="card" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(find)}`} target="_blank" rel="noopener noreferrer"><Icon size={26} stroke-width={1.5} aria-hidden="true" /><span><strong>{name}</strong>{text}</span></a></li>;
+      })}
+    </ul>
   </section>
 
   <section class="section tint" id="contact" aria-labelledby="contact-title">
