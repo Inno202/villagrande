@@ -3,5 +3,5 @@ import Base from '../layouts/Base.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base noindex title="Page not found | Villa Grande" description="This page does not exist.">
-  <article class="wrap prose"><h1>We could not find that page</h1><p>The address may have changed. The rooms and booking form are on the home page.</p><p><a class="btn btn-dark" href={`${base}/`}>Go to the home page</a></p></article>
+  <article class="wrap prose"><h1>We could not find that page</h1><p>The address may have changed. You can find our rooms, rates and contact details on the home page.</p><p><a class="btn btn-navy" href={`${base}/`}>Go to the home page</a></p></article>
 </Base>

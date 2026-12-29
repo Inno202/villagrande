@@ -2,35 +2,45 @@
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import Gallery from '../../components/Gallery.astro';
-import { ArrowRight } from '@lucide/astro';
+import { CircleCheck } from '@lucide/astro';
 import { rooms, type Room } from '../../data/rooms.ts';
 import { photoUrl } from '../../data/photos.ts';
+import { site } from '../../data/site.ts';
+import { rand } from '../../lib/booking.ts';
 export function getStaticPaths() {
-  return rooms.map((room, i) => ({ params: { slug: room.slug }, props: { room, next: rooms[(i + 1) % rooms.length] } }));
+  return rooms.map((room) => ({ params: { slug: room.slug }, props: { room } }));
 }
-interface Props { room: Room; next: Room }
-const { room, next } = Astro.props;
+interface Props { room: Room }
+const { room } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const others = rooms.filter((r) => r !== room);
 ---
-<Base title={`${room.name} | Villa Grande, Welkom`} description={room.line} image={photoUrl(room.main, 1080, 1.91)}>
-  <section class="room-hero" data-stage={room.slug}>
-    <div class="wrap">
-      <div class="room-hero-copy">
+<Base title={`${room.name} | Villa Grande, Welkom`} description={`${room.line} From ${rand(room.rate)} per night.`} image={photoUrl(room.main, 1080, 1.91)}>
+  <section class="section">
+    <div class="wrap room-page">
+      <div class="frame"><Photo id={room.main} ratio={4 / 3} eager sizes="(min-width: 900px) 720px, 100vw" /></div>
+      <div class="card pad room-buy">
         <h1>{room.name}</h1>
-        <a class="btn btn-stage" href={`${base}/?room=${room.slug}#book`}>Ask for rates</a>
+        <p class="type">{room.type}</p>
+        <p class="price">From <strong class="num">{rand(room.rate)}</strong> per night</p>
+        <dl><div><dt>Sleeps</dt><dd class="num">{room.sleeps}</dd></div><div><dt>Check in</dt><dd class="num">{site.checkIn}</dd></div><div><dt>Check out</dt><dd class="num">by {site.checkOut}</dd></div></dl>
+        <a class="btn btn-gold" href={`${base}/book/?room=${room.slug}`}>Book now</a>
       </div>
-      <div class="frame"><Photo id={room.main} ratio={4 / 5} eager sizes="(min-width: 900px) 560px, 100vw" /></div>
+      <div class="copy">
+        {room.story.map((p) => <p>{p}</p>)}
+      </div>
+      <div>
+        <h2>In this room</h2>
+        <ul class="checks column">{room.features.map((f) => <li><CircleCheck size={18} aria-hidden="true" />{f}</li>)}</ul>
+      </div>
     </div>
   </section>
-  <section class="wrap room-detail">
-    <div class="room-story">{room.story.map((p) => <p>{p}</p>)}</div>
-    <div>
-      <h2>In this room</h2>
-      <ul class="ticks">{room.features.map((f) => <li>{f}</li>)}</ul>
+  <section class="section tint" aria-labelledby="photos"><div class="wrap"><div class="head"><h2 id="photos">Photos</h2></div><Gallery ids={room.gallery} /></div></section>
+  <section class="section" aria-labelledby="others">
+    <div class="wrap"><div class="head"><h2 id="others">Our Other Rooms</h2></div>
+      <ul class="cards two">{others.map((r) => (
+        <li class="card room-card"><a href={`${base}/rooms/${r.slug}/`} aria-label={`View ${r.name}`}><Photo id={r.main} alt="" ratio={4 / 3} sizes="(min-width: 900px) 500px, 100vw" /></a><div><h3>{r.name}</h3><p class="type">{r.type}</p><p class="price">From <strong class="num">{rand(r.rate)}</strong> per night</p></div></li>
+      ))}</ul>
     </div>
   </section>
-  <section class="wrap room-gallery" aria-label={`Photos of ${room.name}`}><Gallery ids={room.gallery} /></section>
-  <a class="next-room" data-stage={next.slug} href={`${base}/rooms/${next.slug}/`}>
-    <span class="wrap"><span>Next: {next.name}</span><ArrowRight size={32} stroke-width={1.5} aria-hidden="true" /></span>
-  </a>
 </Base>

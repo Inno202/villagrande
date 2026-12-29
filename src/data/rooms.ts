@@ -3,6 +3,11 @@ import type { PhotoId } from './photos.ts';
 export interface Room {
   slug: string;
   name: string;
+  type: string;
+  /** Rand per night for the room. */
+  rate: number;
+  sleeps: number;
+  tags: string[];
   line: string;
   story: string[];
   features: string[];
@@ -11,11 +16,16 @@ export interface Room {
   gallery: PhotoId[];
 }
 
-/** Descriptions only mention what can be seen in the photographs. */
+/** Rates follow the guest house's own LekkeSlaap listing (December 2026). Change them here.
+ * Descriptions only mention what can be seen in the photographs. */
 export const rooms: Room[] = [
   {
     slug: 'botanical',
     name: 'The Botanical Room',
+    type: 'Luxury Room with Lounge',
+    rate: 1600,
+    sleeps: 2,
+    tags: ['Velvet lounge', 'Kitchenette', 'Outside door'],
     line: 'Timber walls, banana-leaf wallpaper and a red velvet lounge that opens to the outdoors.',
     story: [
       'Warm timber runs from wall to wall here, broken by a sliding door papered in oversized banana leaves. Black beaded pendants hang low on either side of the bed.',
@@ -29,6 +39,10 @@ export const rooms: Room[] = [
   {
     slug: 'noir',
     name: 'The Noir Room',
+    type: 'Luxury Room',
+    rate: 1500,
+    sleeps: 2,
+    tags: ['Arched headboard', 'Private bathroom'],
     line: 'A tall black arch behind crisp white linen, and a bathroom dressed in medallion wallpaper.',
     story: [
       'The darkest room in the house, and the calmest. A plush black headboard rises in a full arch behind the bed, with white linen and a soft grey throw in front of it.',
@@ -42,6 +56,10 @@ export const rooms: Room[] = [
   {
     slug: 'pearl',
     name: 'The Pearl Room',
+    type: 'Luxury Room with Bath',
+    rate: 1900,
+    sleeps: 2,
+    tags: ['Freestanding bath', 'Glass shower', 'Kitchenette'],
     line: 'Crystal chandeliers, a silver buttoned headboard and a freestanding bath behind a carved screen.',
     story: [
       'Silver damask, houndstooth and crystal, all in one room. The headboard is deep-buttoned and framed in mirror, so the chandelier shows twice.',

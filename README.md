@@ -8,7 +8,7 @@ The website for Villa Grande in Welkom, Free State. Built with [Astro](https://a
 npm install
 npm run dev      # local preview
 npm run check    # type checks
-npm test         # booking message and date tests
+npm test         # booking dates, totals and message tests
 npm run build    # finished site in dist/
 ```
 
@@ -19,10 +19,16 @@ Node 22.18 or newer is needed.
 | To change | Open |
 | --- | --- |
 | Phone, email, address, check-in times, Facebook link | `src/data/site.ts` |
-| Room names, descriptions, features and photos | `src/data/rooms.ts` |
+| **Room rates**, names, descriptions and photos | `src/data/rooms.ts` |
+| Booking rules, totals and message wording | `src/lib/booking.ts` |
+| Booking page | `src/pages/book.astro` |
 | Photo descriptions | `src/data/photos.ts` |
 | Facilities, gallery selection, home page wording | `src/pages/index.astro` |
 | Colours and type | `src/styles/site.css` |
+
+## How booking works
+
+Guests choose dates and rooms, see the total, add their details and send the booking by WhatsApp or email with a reference such as `VG-0210-K7QM`. The site does not know which rooms are already taken and takes no payment, so staff confirm each booking by replying. Live availability needs a booking engine or a database.
 
 ## Photos
 

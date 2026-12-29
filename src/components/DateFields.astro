@@ -1,0 +1,18 @@
+---
+interface Props { prefix: string; errors?: boolean }
+const { prefix, errors = false } = Astro.props;
+---
+<div class="field-wrap">
+  <label for={`${prefix}-in`}>Check in</label>
+  <input class="field num" id={`${prefix}-in`} name="checkIn" type="date" required aria-describedby={errors ? 'e-checkIn' : undefined} />
+  {errors && <p class="field-error" id="e-checkIn" hidden></p>}
+</div>
+<div class="field-wrap">
+  <label for={`${prefix}-out`}>Check out</label>
+  <input class="field num" id={`${prefix}-out`} name="checkOut" type="date" required aria-describedby={errors ? 'e-checkOut' : undefined} />
+  {errors && <p class="field-error" id="e-checkOut" hidden></p>}
+</div>
+<div class="field-wrap guests">
+  <label for={`${prefix}-guests`}>Guests</label>
+  <select class="field" id={`${prefix}-guests`} name="guests">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} selected={n === 2}>{n}</option>)}</select>
+</div>

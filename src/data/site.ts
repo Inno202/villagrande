@@ -22,5 +22,5 @@ export const nav = [
   { label: 'Facilities', href: '#facilities' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Location', href: '#location' },
-  { label: 'Contact', href: '#book' },
+  { label: 'Contact', href: '#contact' },
 ];

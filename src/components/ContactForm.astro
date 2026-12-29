@@ -1,0 +1,21 @@
+---
+import { site } from '../data/site.ts';
+const topics = ['Special request', 'Question', 'Compliment', 'Complaint', 'Something else'];
+---
+<form class="card contact-form" id="contact-form" novalidate data-phone={site.phoneIntl} data-email={site.email}>
+  <fieldset>
+    <legend>What is it about?</legend>
+    <div class="topics">{topics.map((t, i) => <label><input type="radio" name="topic" value={t} checked={i === 0} /><span>{t}</span></label>)}</div>
+  </fieldset>
+  <div class="pair">
+    <div class="field-wrap"><label for="c-name">Your name</label><input class="field" id="c-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="ce-name" /><p class="field-error" id="ce-name" hidden></p></div>
+    <div class="field-wrap"><label for="c-reply">Phone or email</label><input class="field" id="c-reply" name="reply" maxlength="120" required aria-describedby="ce-reply" /><p class="field-error" id="ce-reply" hidden></p></div>
+  </div>
+  <div class="field-wrap"><label for="c-message">Message</label><textarea class="field" id="c-message" name="message" rows="4" maxlength="1000" required aria-describedby="ce-message"></textarea><p class="field-error" id="ce-message" hidden></p></div>
+  <div class="actions">
+    <button class="btn btn-navy" type="submit" value="whatsapp">Send on WhatsApp</button>
+    <button class="btn btn-line" type="submit" value="email">Send by email</button>
+  </div>
+  <p class="form-status" role="status"></p>
+  <noscript><p>This form needs JavaScript. Please call or email us instead.</p></noscript>
+</form>

@@ -1,13 +1,14 @@
 ---
-import '@fontsource/forum/latin-400.css';
-import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource-variable/nunito-sans/wght.css';
 import '../styles/site.css';
 import { Menu, X, Phone, Mail, MapPin } from '@lucide/astro';
 import { site, nav } from '../data/site.ts';
 import { rooms } from '../data/rooms.ts';
 import { photoUrl } from '../data/photos.ts';
-interface Props { title: string; description: string; image?: string; home?: boolean; noindex?: boolean }
-const { title, description, image = photoUrl('exterior-sign', 1080, 1.91, 'south'), home = false, noindex = false } = Astro.props;
+interface Props { title: string; description: string; image?: string; home?: boolean; booking?: boolean; noindex?: boolean }
+const { title, description, image = photoUrl('exterior-sign', 1080, 1.91, 'south'), home = false, booking = false, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const to = (hash: string) => (home ? hash : `${base}/${hash}`);
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -32,7 +33,7 @@ const business = {
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b1326" />
+    <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
@@ -49,21 +50,16 @@ const business = {
     <header class="site-header">
       <div class="wrap header-row">
         <a class="brand" href={`${base}/`} aria-label="Villa Grande, home">
-          <img src={`${base}/crest.svg`} alt="" width="1416" height="792" />
-          <span class="brand-name" aria-hidden="true">Villa Grande</span>
+          <img src={`${base}/crest-navy.svg`} alt="" width="1416" height="792" />
+          <span class="brand-name" aria-hidden="true">Villa Grande<small>Luxury Accommodation</small></span>
         </a>
-        <nav class="nav-desktop" aria-label="Main">
+        <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><Menu class="i-open" size={26} aria-hidden="true" /><X class="i-close" size={26} aria-hidden="true" /></button>
+        <nav id="site-nav" class="site-nav" aria-label="Main">
           {nav.map((n) => <a href={to(n.href)}>{n.label}</a>)}
+          <a class="btn btn-gold" href={`${base}/book/`} aria-current={booking ? 'page' : undefined}>Book now</a>
         </nav>
-        <a class="btn btn-gold header-book" href={to('#book')}>Book your stay</a>
-        <button class="icon-btn menu-open" type="button" aria-label="Open menu" aria-haspopup="dialog"><Menu size={24} aria-hidden="true" /></button>
       </div>
     </header>
-    <dialog class="menu" aria-label="Menu">
-      <button class="icon-btn menu-close" type="button" aria-label="Close menu"><X size={24} aria-hidden="true" /></button>
-      <nav aria-label="Menu">{nav.map((n) => <a href={to(n.href)}>{n.label}</a>)}</nav>
-      <a class="btn btn-gold" href={to('#book')}>Book your stay</a>
-    </dialog>
 
     <main id="main" tabindex="-1"><slot /></main>
 
@@ -71,6 +67,8 @@ const business = {
       <div class="wrap footer-grid">
         <div>
           <img class="footer-crest" src={`${base}/crest.svg`} alt="Villa Grande crest" width="1416" height="792" loading="lazy" />
+          <p>Individually styled rooms around a palm garden in Welkom.</p>
+          <a class="btn btn-gold" href={`${base}/book/`}>Book now</a>
         </div>
         <nav aria-label="Rooms">
           <h2>Rooms</h2>
@@ -92,6 +90,8 @@ const business = {
         <div><a href={site.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a href={`${base}/privacy/`}>Privacy</a></div>
       </div>
     </footer>
+
+    {!booking && <a class="btn btn-gold float-book" href={`${base}/book/`} data-float hidden>Book now</a>}
 
     <dialog class="viewer" aria-label="Photo viewer">
       <button class="icon-btn viewer-close" type="button" aria-label="Close"><X size={24} aria-hidden="true" /></button>
