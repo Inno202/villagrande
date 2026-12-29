@@ -24,7 +24,7 @@ if (float) {
     for (const e of es) e.isIntersecting ? covered.add(e.target) : covered.delete(e.target);
     float.hidden = covered.size > 0;
   });
-  $$('[data-hero], #quick-form, #rooms, .room-buy, #contact, .footer, .prose').forEach((el) => io.observe(el));
+  $$('[data-hero], #quick-form, #rooms, .cards, .room-buy, #contact, .footer, .prose').forEach((el) => io.observe(el));
 }
 
 /* Hero slideshow */
@@ -50,6 +50,33 @@ if (show) {
   pause.addEventListener('click', () => play(!timer));
   dots.forEach((d, i) => d.addEventListener('click', () => { play(false); go(i); }));
   play(!calm.matches);
+}
+
+/* Room collection: the whole stage takes on the chosen room's colours */
+const stage = $<HTMLElement>('.collection');
+if (stage) {
+  const tabs = $$<HTMLButtonElement>('[role=tab]', stage);
+  $<HTMLElement>('.tabs', stage)!.hidden = false;
+  const pick = (tab: HTMLButtonElement, focus = false) => {
+    stage.dataset.stage = tab.dataset.room;
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      pick(tabs[(to + tabs.length) % tabs.length], true);
+    });
+  });
+  pick(tabs[0]);
 }
 
 /* Photo viewer */

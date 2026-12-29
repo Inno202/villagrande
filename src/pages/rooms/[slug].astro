@@ -31,13 +31,13 @@ const others = rooms.filter((r) => r !== room);
       </div>
       <div>
         <h2>In this room</h2>
-        <ul class="checks column">{room.features.map((f) => <li><CircleCheck size={18} aria-hidden="true" />{f}</li>)}</ul>
+        <ul class="checks">{room.features.map((f) => <li><CircleCheck size={18} aria-hidden="true" />{f}</li>)}</ul>
       </div>
     </div>
   </section>
   <section class="section tint" aria-labelledby="photos"><div class="wrap"><div class="head"><h2 id="photos">Photos</h2></div><Gallery ids={room.gallery} /></div></section>
   <section class="section" aria-labelledby="others">
-    <div class="wrap"><div class="head"><h2 id="others">Our Other Rooms</h2></div>
+    <div class="wrap"><div class="head"><h2 id="others">More rooms</h2></div>
       <ul class="cards two">{others.map((r) => (
         <li class="card room-card"><a href={`${base}/rooms/${r.slug}/`} aria-label={`View ${r.name}`}><Photo id={r.main} alt="" ratio={4 / 3} sizes="(min-width: 900px) 500px, 100vw" /></a><div><h3>{r.name}</h3><p class="type">{r.type}</p><p class="price">From <strong class="num">{rand(r.rate)}</strong> per night</p></div></li>
       ))}</ul>

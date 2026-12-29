@@ -1,7 +1,6 @@
 ---
-import '@fontsource-variable/playfair-display/wght.css';
-import '@fontsource-variable/montserrat/wght.css';
-import '@fontsource-variable/nunito-sans/wght.css';
+import '@fontsource/forum/latin-400.css';
+import '@fontsource-variable/dm-sans/wght.css';
 import '../styles/site.css';
 import { Menu, X, Phone, Mail, MapPin } from '@lucide/astro';
 import { site, nav } from '../data/site.ts';
@@ -10,7 +9,8 @@ import { photoUrl } from '../data/photos.ts';
 interface Props { title: string; description: string; image?: string; home?: boolean; booking?: boolean; noindex?: boolean }
 const { title, description, image = photoUrl('exterior-sign', 1080, 1.91, 'south'), home = false, booking = false, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const to = (hash: string) => (home ? hash : `${base}/${hash}`);
+const to = (href: string) => (href.startsWith('/') ? base + href : home ? href : `${base}/${href}`);
+const here = (href: string) => (href.startsWith('/') && Astro.url.pathname.replace(/\/$/, '') === (base + href).replace(/\/$/, '') ? 'page' : undefined);
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const business = {
   '@context': 'https://schema.org',
@@ -33,7 +33,7 @@ const business = {
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f6f5f2" />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
@@ -55,7 +55,7 @@ const business = {
         </a>
         <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><Menu class="i-open" size={26} aria-hidden="true" /><X class="i-close" size={26} aria-hidden="true" /></button>
         <nav id="site-nav" class="site-nav" aria-label="Main">
-          {nav.map((n) => <a href={to(n.href)}>{n.label}</a>)}
+          {nav.map((n) => <a href={to(n.href)} aria-current={here(n.href)}>{n.label}</a>)}
           <a class="btn btn-gold" href={`${base}/book/`} aria-current={booking ? 'page' : undefined}>Book now</a>
         </nav>
       </div>

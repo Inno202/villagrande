@@ -12,7 +12,7 @@ const arrivals = ['14:00 to 15:00', '15:00 to 16:00', '16:00 to 17:00', '17:00 t
   <div class="booking" id="booking" data-phone={site.phoneIntl} data-email={site.email} data-rooms={JSON.stringify(rooms.map(({ slug, name, rate, sleeps }) => ({ slug, name, rate, sleeps })))}>
     <div class="book-top">
       <div class="wrap">
-        <h1>Book Your Stay</h1>
+        <h1>Book your <span class="deep">stay</span></h1>
         <ol class="steps"><li aria-current="step">Rooms</li><li>Your details</li><li>Send</li></ol>
         <form class="card stay-bar" id="stay-form" novalidate data-stay><DateFields prefix="b" errors /></form>
       </div>

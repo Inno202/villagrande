@@ -6,9 +6,9 @@ const { ids } = Astro.props;
 ---
 <ul class="gallery" data-gallery>
   {ids.map((id) => (
-    <li>
+    <li class:list={[{ wide: id === 'swing-shelf' }]}>
       <a href={photoUrl(id, 1080)} data-caption={photos[id]} aria-label={`Open photo: ${photos[id]}`}>
-        <Photo {id} alt="" ratio={4 / 3} sizes="(min-width: 900px) 400px, 50vw" />
+        <Photo {id} alt="" sizes={id === 'swing-shelf' ? '(min-width: 900px) 640px, 100vw' : '(min-width: 900px) 320px, 50vw'} />
       </a>
     </li>
   ))}
