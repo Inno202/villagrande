@@ -171,9 +171,9 @@ if (page) {
   const stayForm = $<Fields>('#stay-form')!;
   const guestForm = $<Fields>('#guest-form')!;
   const next = $<HTMLButtonElement>('[data-continue]')!;
-  const picked = new Set(rooms.filter((r) => r.slug === query.get('room')).map((r) => r.slug));
+  const picked = new Set(rooms.filter((r) => query.getAll('room').includes(r.slug)).map((r) => r.slug));
   // The room someone came to book is the first one they see.
-  for (const slug of picked) $('.offers')!.prepend($(`[data-offer="${slug}"]`)!);
+  for (const slug of [...picked].reverse()) $('.offers')!.prepend($(`[data-offer="${slug}"]`)!);
   let step = 1;
 
   const stay = () => ({ checkIn: control(stayForm, 'checkIn').value, checkOut: control(stayForm, 'checkOut').value, guests: Number(control(stayForm, 'guests').value) });
@@ -196,8 +196,8 @@ if (page) {
       li.toggleAttribute('data-on', on);
       $('[data-offer-total]', li)!.textContent = n ? `${rand(r.rate * n)} for ${count(n, 'night')}` : '';
       const btn = $<HTMLButtonElement>('[data-pick]', li)!;
-      btn.setAttribute('aria-pressed', String(on));
-      btn.textContent = on ? 'Selected' : 'Select';
+      btn.textContent = on ? 'Added' : 'Add room';
+      btn.setAttribute('aria-label', on ? `Added: ${r.name}. Press to remove` : `Add room: ${r.name}`);
     }
     put('in', ok ? readableDate(s.checkIn) : '-');
     put('out', ok ? readableDate(s.checkOut) : '-');
@@ -215,46 +215,60 @@ if (page) {
     put('total', rand(total(chosen(), n)));
     const gap = ok ? roomGap(chosen(), s.guests) : 'Check your dates.';
     put('hint', gap);
+    // The choice lives in the address, so Back, Refresh and a look at a room page all keep it.
+    const q = new URLSearchParams();
+    for (const slug of picked) q.append('room', slug);
+    if (ok) { q.set('checkIn', s.checkIn); q.set('checkOut', s.checkOut); }
+    q.set('guests', String(s.guests));
+    history.replaceState({ step }, '', `?${q}`);
+    for (const a of $$<HTMLAnchorElement>('.offer .more')) a.search = q.toString();
     return !gap;
   };
   const paintStay = (errors: Record<string, string | undefined>) => {
     for (const k of ['checkIn', 'checkOut']) paint(stayForm, 'e-', ['checkIn', 'checkOut'], errors, k);
   };
-  const show = (n: number) => {
+  const show = (n: number, move = true) => {
     step = n;
     for (const el of $$<HTMLElement>('[data-step]')) el.hidden = Number(el.dataset.step) !== n;
-    $$('.steps li').forEach((li, i) => (i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current')));
+    $$<HTMLElement>('.steps li').forEach((li, i) => {
+      li.toggleAttribute('data-done', i < n - 1);
+      i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+      $<HTMLButtonElement>('button', li)!.disabled = i >= n - 1;
+    });
     next.hidden = n !== 1;
-    stayForm.hidden = n === 3;
-    const title = $<HTMLElement>(`#s${n}`)!;
-    title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+    if (!move) return;
+    scrollTo({ top: 0, behavior: 'instant' });
+    $<HTMLElement>(`#s${n}`)!.focus({ preventScroll: true });
   };
+  // Each step is an entry in the browser's history, so its Back button goes back one step, not off the page.
+  const forward = (n: number) => { history.pushState({ step: n }, '', location.href); show(n); };
+  const back = (n: number) => history.go(n - step);
+  addEventListener('popstate', (e) => {
+    const wanted = (e.state as { step?: number } | null)?.step ?? 1;
+    show(wanted);
+    if (!render() && wanted > 1) back(1);
+  });
 
   stayForm.addEventListener('submit', (e) => e.preventDefault());
-  stayForm.addEventListener('change', () => { if (!render() && step === 2) show(1); });
+  stayForm.addEventListener('change', render);
   for (const b of $$<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => {
     const slug = b.dataset.pick!;
-    if (picked.has(slug)) picked.delete(slug);
-    else {
-      // One room is enough for the party: choosing another swaps it. Bigger parties add rooms.
-      if (!roomGap(chosen(), stay().guests)) picked.clear();
-      picked.add(slug);
-    }
+    picked.has(slug) ? picked.delete(slug) : picked.add(slug);
     render();
   });
   next.addEventListener('click', () => {
-    if (render()) show(2);
+    if (render()) forward(2);
     else $('[data-sum="hint"]')!.setAttribute('data-shout', '');
   });
-  $('[data-back]')!.addEventListener('click', () => show(1));
-  $('[data-edit]')!.addEventListener('click', () => show(1));
+  for (const b of $$<HTMLButtonElement>('[data-goto]')) b.addEventListener('click', () => back(Number(b.dataset.goto)));
+  $('[data-back]')!.addEventListener('click', () => back(1));
+  $('[data-edit]')!.addEventListener('click', () => back(1));
 
   const names = ['name', 'phone', 'email'];
   heal(guestForm, 'e-', names, () => validateGuest(guest()));
   guestForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!render()) { show(1); return; }
+    if (!render()) { back(1); return; }
     if (!paint(guestForm, 'e-', names, validateGuest(guest()))) return;
     const s = stay();
     const ref = reference(s.checkIn, crypto.getRandomValues(new Uint8Array(4)));
@@ -265,10 +279,26 @@ if (page) {
     $('[data-channel]')!.textContent = email ? 'your email app' : 'WhatsApp';
     $('[data-message]')!.textContent = text;
     $<HTMLAnchorElement>('[data-again]')!.href = url;
-    show(3);
+    forward(3);
     send(url);
   });
-  render();
+
+  // After a refresh: stay on Details; the finished message is gone, so Send steps back to Details.
+  const was = (history.state as { step?: number } | null)?.step ?? 1;
+  step = was;
+  const ready = render();
+  if (was === 3) { show(2, false); history.back(); }
+  else if (was === 2 && ready) show(2, false);
+  else if (was === 2) { show(1, false); history.back(); }
+}
+
+/* A room opened from the booking page carries the guest's choice back with it */
+const roomBook = $<HTMLAnchorElement>('.room-buy .btn');
+if (roomBook && location.search) {
+  const q = new URLSearchParams(location.search);
+  const slug = new URL(roomBook.href).searchParams.get('room')!;
+  if (!q.getAll('room').includes(slug)) q.append('room', slug);
+  roomBook.search = q.toString();
 }
 
 /* Contact form */

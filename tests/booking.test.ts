@@ -21,7 +21,7 @@ test('stay rules', () => {
   assert.deepEqual(Object.keys(validateStay({ ...stay, checkIn: '', checkOut: 'x' }, today)), ['checkIn', 'checkOut']);
 });
 test('rooms must fit the guests', () => {
-  assert.match(roomGap([], 2), /Choose a room/);
+  assert.match(roomGap([], 2), /Add a room/);
   assert.equal(roomGap(two.slice(0, 1), 2), '');
   assert.match(roomGap(two.slice(0, 1), 3), /Add another room/);
   assert.equal(roomGap(two, 4), '');

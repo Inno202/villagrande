@@ -261,9 +261,22 @@ textarea.field { resize: vertical; }
 /* Booking page */
 .book-top { padding-block: clamp(1.5rem, 3vw, 2.75rem) 0; }
 .book-top h1 { font-size: clamp(2.2rem, 4.4vw, 3.75rem); }
-.steps { display: flex; gap: 1.4rem; margin-block: 0.6rem 1.35rem; counter-reset: s; color: var(--soft); font: 500 0.95rem/1.6 var(--sans); }
-.steps li::before { counter-increment: s; content: counter(s) '. '; }
-.steps [aria-current] { color: var(--navy); box-shadow: 0 2px 0 var(--gold-text); }
+/* Progress stays under the header through all three steps */
+.progress { position: sticky; top: var(--head); z-index: 10; margin-block: 0.75rem 1rem; background: var(--paper); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-block: 6px 10px; }
+.steps li { position: relative; padding-bottom: 5px; }
+.steps li::before, .steps li::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; border-radius: 9px; background: var(--line); }
+.steps li::after { background: var(--gold-text); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+.steps [aria-current]::after, .steps [data-done]::after { transform: none; }
+.steps button { display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: var(--soft); font: 500 1rem/1.2 var(--sans); text-align: left; cursor: pointer; }
+.steps button:disabled { cursor: default; }
+.steps [aria-current] button, .steps [data-done] button { color: var(--navy); }
+.mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid currentColor; border-radius: 50%; font-size: 0.93rem; }
+.mark b { font-weight: 600; }
+.mark svg, .steps [data-done] .mark b { display: none; }
+.steps [data-done] .mark svg { display: block; }
+.steps [aria-current] .mark, .steps [data-done] .mark { border-color: var(--navy); background: var(--navy); color: #fff; }
+.lead { margin: -0.5rem 0 1rem; color: var(--soft); }
 .stay-bar { display: grid; gap: 0.9rem; padding: 1.1rem 1.25rem; }
 @media (min-width: 480px) { .stay-bar { grid-template-columns: 1fr 1fr; } .stay-bar .guests { grid-column: 1 / -1; } }
 @media (min-width: 800px) { .stay-bar { grid-template-columns: 1fr 1fr 0.6fr; align-items: start; } .stay-bar .guests { grid-column: auto; } }
@@ -304,7 +317,7 @@ textarea.field { resize: vertical; }
 .sum-hint[data-shout] { color: #a3211a; font-weight: 700; }
 .done { display: grid; gap: 1.1rem; }
 .done pre { padding: 1rem 1.15rem; border-radius: 12px; background: var(--paper); font: 400 0.95rem/1.55 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (min-width: 1000px) { .book-grid { grid-template-columns: minmax(0, 1fr) 320px; } .summary { position: sticky; top: calc(var(--head) + 20px); } }
+@media (min-width: 1000px) { .book-grid { grid-template-columns: minmax(0, 1fr) 320px; } .summary { position: sticky; top: calc(var(--head) + 84px); } }
 
 /* Room page */
 .room-page { display: grid; gap: 1.75rem; }

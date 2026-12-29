@@ -41,7 +41,7 @@ export const total = (rooms: BookableRoom[], n: number) => rooms.reduce((sum, r)
 
 /** What still stops this choice of rooms from being booked, or an empty string. */
 export function roomGap(rooms: BookableRoom[], guests: number) {
-  if (!rooms.length) return 'Choose a room to continue.';
+  if (!rooms.length) return 'Add a room to continue.';
   const beds = rooms.reduce((sum, r) => sum + r.sleeps, 0);
   return beds < guests ? `Your choice sleeps ${beds}. Add another room for ${count(guests, 'guest')}.` : '';
 }
@@ -77,7 +77,7 @@ export function bookingMessage(ref: string, stay: Stay, rooms: BookableRoom[], g
     `Stay: ${count(n, 'night')}, ${count(stay.guests, 'guest')}`, '',
     ...rooms.map((r) => `${r.name}: ${rand(r.rate)} x ${n} = ${rand(r.rate * n)}`),
     `Total: ${rand(total(rooms, n))}`,
-    ...(g.breakfast ? ['Breakfast: yes, please confirm the price'] : []), '',
+    ...(g.breakfast ? ['Breakfast: yes (extra, please confirm the price)'] : []), '',
     `Name: ${g.name.trim()}`, `Phone: ${g.phone.trim()}`,
     ...(g.email.trim() ? [`Email: ${g.email.trim()}`] : []),
     ...(g.note.trim() ? ['', g.note.trim()] : []),

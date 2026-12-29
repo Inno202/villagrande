@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import DateFields from '../components/DateFields.astro';
+import { Check } from '@lucide/astro';
 import { site } from '../data/site.ts';
 import { rooms } from '../data/rooms.ts';
 import { rand } from '../lib/booking.ts';
@@ -10,19 +11,20 @@ const arrivals = ['14:00 to 15:00', '15:00 to 16:00', '16:00 to 17:00', '17:00 t
 ---
 <Base booking title="Book your stay | Villa Grande, Welkom" description="Choose your dates and rooms, see the total and send your booking to Villa Grande.">
   <div class="booking" id="booking" data-phone={site.phoneIntl} data-email={site.email} data-rooms={JSON.stringify(rooms.map(({ slug, name, rate, sleeps }) => ({ slug, name, rate, sleeps })))}>
-    <div class="book-top">
-      <div class="wrap">
-        <h1>Book your <span class="deep">stay</span></h1>
-        <ol class="steps"><li aria-current="step">Rooms</li><li>Your details</li><li>Send</li></ol>
-        <form class="card stay-bar" id="stay-form" novalidate data-stay><DateFields prefix="b" errors /></form>
-      </div>
+    <div class="wrap book-top"><h1>Book your <span class="deep">stay</span></h1></div>
+    <div class="progress">
+      <ol class="wrap steps" aria-label="Booking progress">
+        {['Rooms', 'Details', 'Send'].map((t, i) => <li aria-current={i === 0 ? 'step' : undefined}><button type="button" data-goto={i + 1} disabled><span class="mark"><b>{i + 1}</b><Check size={16} stroke-width={3} aria-hidden="true" /></span>{t}</button></li>)}
+      </ol>
     </div>
+    <div class="wrap" data-step="1"><form class="card stay-bar" id="stay-form" novalidate data-stay><DateFields prefix="b" errors /></form></div>
     <noscript><p class="wrap notice">Online booking needs JavaScript. Please call {site.phoneDisplay} or email {site.email}.</p></noscript>
 
     <div class="wrap book-grid">
       <div>
         <section data-step="1" aria-labelledby="s1">
-          <h2 id="s1" tabindex="-1">Choose your room</h2>
+          <h2 id="s1" tabindex="-1">Choose your rooms</h2>
+          <p class="lead">Add one room or several. Each room sleeps two.</p>
           <ul class="offers">
             {rooms.map((r) => (
               <li class="card offer" data-offer={r.slug}>
@@ -36,7 +38,7 @@ const arrivals = ['14:00 to 15:00', '15:00 to 16:00', '16:00 to 17:00', '17:00 t
                 <div class="offer-buy">
                   <p><strong class="num">{rand(r.rate)}</strong> <span>per night</span></p>
                   <p class="num" data-offer-total></p>
-                  <button class="btn btn-line" type="button" data-pick={r.slug} aria-pressed="false" aria-label={`Select ${r.name}`}>Select</button>
+                  <button class="btn btn-line" type="button" data-pick={r.slug} aria-label={`Add room: ${r.name}`}>Add room</button>
                 </div>
               </li>
             ))}
@@ -52,13 +54,13 @@ const arrivals = ['14:00 to 15:00', '15:00 to 16:00', '16:00 to 17:00', '17:00 t
               <div class="field-wrap"><label for="g-email">Email (optional)</label><input class="field" id="g-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email" /><p class="field-error" id="e-email" hidden></p></div>
             </div>
             <div class="field-wrap"><label for="g-arrival">Arrival time</label><select class="field num" id="g-arrival" name="arrival">{arrivals.map((a) => <option>{a}</option>)}</select></div>
-            <label class="check"><input type="checkbox" name="breakfast" /> <span>I would like breakfast (we will confirm the price)</span></label>
+            <label class="check"><input type="checkbox" name="breakfast" /> <span>Add breakfast (extra, we will confirm the price)</span></label>
             <div class="field-wrap"><label for="g-note">Note (optional)</label><textarea class="field" id="g-note" name="note" rows="2" maxlength="400"></textarea></div>
             <div class="actions">
               <button class="btn btn-gold" type="submit" value="whatsapp">Book on WhatsApp</button>
               <button class="btn btn-line" type="submit" value="email">Book by email</button>
             </div>
-            <p class="small">You pay nothing now. Your room is held once we reply to confirm it is free on your dates.</p>
+            <p class="small">You pay nothing now. Your booking is held once we reply to confirm your dates are free.</p>
             <button class="more" type="button" data-back>Back to rooms</button>
           </form>
         </section>
@@ -66,9 +68,9 @@ const arrivals = ['14:00 to 15:00', '15:00 to 16:00', '16:00 to 17:00', '17:00 t
         <section data-step="3" aria-labelledby="s3" hidden>
           <div class="card pad done">
             <h2 id="s3" tabindex="-1">One last step: press send</h2>
-            <p>Your booking <strong class="num" data-ref></strong> is written and <span data-channel></span> should have opened with it. Press send there and we will reply to confirm your room.</p>
+            <p>Your booking <strong class="num" data-ref></strong> is written and <span data-channel></span> should have opened with it. Press send there and we will reply to confirm.</p>
             <pre data-message tabindex="0" aria-label="Your booking message"></pre>
-            <div class="actions"><a class="btn btn-navy" data-again target="_blank" rel="noopener noreferrer">Open it again</a><button class="btn btn-line" type="button" data-edit>Change my booking</button></div>
+            <div class="actions"><a class="btn btn-navy" href="#" data-again target="_blank" rel="noopener noreferrer">Open it again</a><button class="btn btn-line" type="button" data-edit>Change my booking</button></div>
             <p class="small">Nothing opened? Call us on <a href={`tel:+${site.phoneIntl}`} class="num">{site.phoneDisplay}</a> and quote your reference.</p>
           </div>
         </section>
