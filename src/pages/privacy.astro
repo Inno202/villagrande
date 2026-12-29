@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.ts';
+---
+<Base title="Privacy | Villa Grande" description="What this website does with your information.">
+  <article class="wrap prose">
+    <h1>Privacy</h1>
+    <p>Last updated 29 December 2026</p>
+    <h2>Booking enquiries</h2>
+    <p>The booking form does not send or store anything by itself. It writes a message with the details you typed (name, dates, guests, room and note) and opens it in WhatsApp or your email app. Nothing reaches us until you press send there. After that, WhatsApp or your email provider handles the message under its own privacy terms, and we use it to answer your enquiry and arrange your stay.</p>
+    <h2>Cookies and tracking</h2>
+    <p>This website sets no cookies and uses no analytics or advertising trackers.</p>
+    <h2>Services behind the site</h2>
+    <p>Photographs are delivered by Cloudinary, and the site is delivered by a web hosting company. Like any web server, they receive your IP address and browser type when a page loads. Links to Google Maps, WhatsApp and Facebook open those services, which have their own privacy policies.</p>
+    <h2>Your rights</h2>
+    <p>Under South Africa's Protection of Personal Information Act (POPIA) you can ask what personal information we hold about you, and ask us to correct or delete it. Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={`tel:+${site.phoneIntl}`} class="num">{site.phoneDisplay}</a>.</p>
+  </article>
+</Base>

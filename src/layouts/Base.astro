@@ -1,0 +1,102 @@
+---
+import '@fontsource/forum/latin-400.css';
+import '@fontsource-variable/dm-sans/wght.css';
+import '../styles/site.css';
+import { Menu, X, Phone, Mail, MapPin } from '@lucide/astro';
+import { site, nav } from '../data/site.ts';
+import { rooms } from '../data/rooms.ts';
+import { photoUrl } from '../data/photos.ts';
+interface Props { title: string; description: string; image?: string; home?: boolean; noindex?: boolean }
+const { title, description, image = photoUrl('exterior-sign', 1080, 1.91, 'south'), home = false, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const to = (hash: string) => (home ? hash : `${base}/${hash}`);
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: `${site.name} ${site.tagline}`,
+  image: photoUrl('exterior-sign', 1080),
+  telephone: `+${site.phoneIntl}`,
+  email: site.email,
+  url: Astro.site?.href,
+  sameAs: [site.facebook],
+  address: { '@type': 'PostalAddress', streetAddress: `${site.street}, ${site.suburb}`, addressLocality: site.town, addressRegion: site.province, postalCode: site.postcode, addressCountry: 'ZA' },
+};
+---
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b1326" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {home && <script type="application/ld+json" is:inline set:html={JSON.stringify(business).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href={`${base}/`} aria-label="Villa Grande, home">
+          <img src={`${base}/crest.svg`} alt="" width="1416" height="792" />
+          <span class="brand-name" aria-hidden="true">Villa Grande</span>
+        </a>
+        <nav class="nav-desktop" aria-label="Main">
+          {nav.map((n) => <a href={to(n.href)}>{n.label}</a>)}
+        </nav>
+        <a class="btn btn-gold header-book" href={to('#book')}>Book your stay</a>
+        <button class="icon-btn menu-open" type="button" aria-label="Open menu" aria-haspopup="dialog"><Menu size={24} aria-hidden="true" /></button>
+      </div>
+    </header>
+    <dialog class="menu" aria-label="Menu">
+      <button class="icon-btn menu-close" type="button" aria-label="Close menu"><X size={24} aria-hidden="true" /></button>
+      <nav aria-label="Menu">{nav.map((n) => <a href={to(n.href)}>{n.label}</a>)}</nav>
+      <a class="btn btn-gold" href={to('#book')}>Book your stay</a>
+    </dialog>
+
+    <main id="main" tabindex="-1"><slot /></main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <img class="footer-crest" src={`${base}/crest.svg`} alt="Villa Grande crest" width="1416" height="792" loading="lazy" />
+        </div>
+        <nav aria-label="Rooms">
+          <h2>Rooms</h2>
+          {rooms.map((r) => <a href={`${base}/rooms/${r.slug}/`}>{r.name}</a>)}
+        </nav>
+        <nav aria-label="Explore">
+          <h2>Explore</h2>
+          {nav.filter((n) => n.label !== 'Rooms').map((n) => <a href={to(n.href)}>{n.label}</a>)}
+        </nav>
+        <div>
+          <h2>Contact</h2>
+          <a href={`tel:+${site.phoneIntl}`}><Phone size={18} aria-hidden="true" /><span class="num">{site.phoneDisplay}</span></a>
+          <a href={`mailto:${site.email}`}><Mail size={18} aria-hidden="true" /><span>{site.email}</span></a>
+          <a href={site.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /><span>{site.street}, {site.suburb}, {site.town}</span></a>
+        </div>
+      </div>
+      <div class="wrap footer-end">
+        <p>© <span class="num">{new Date().getFullYear()}</span> Villa Grande Luxury Accommodation</p>
+        <div><a href={site.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a href={`${base}/privacy/`}>Privacy</a></div>
+      </div>
+    </footer>
+
+    <dialog class="viewer" aria-label="Photo viewer">
+      <button class="icon-btn viewer-close" type="button" aria-label="Close"><X size={24} aria-hidden="true" /></button>
+      <button class="icon-btn viewer-prev" type="button" aria-label="Previous photo"><span aria-hidden="true">←</span></button>
+      <figure><img alt="" /><figcaption aria-live="polite"><span class="viewer-text"></span><span class="viewer-count num"></span></figcaption></figure>
+      <button class="icon-btn viewer-next" type="button" aria-label="Next photo"><span aria-hidden="true">→</span></button>
+    </dialog>
+    <script>import '../scripts/site.ts';</script>
+  </body>
+</html>

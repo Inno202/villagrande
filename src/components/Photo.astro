@@ -1,0 +1,17 @@
+---
+import { photos, photoUrl, type PhotoId } from '../data/photos.ts';
+interface Props { id: PhotoId; ratio?: number; sizes: string; eager?: boolean; gravity?: string; class?: string; alt?: string }
+const { id, ratio, sizes, eager = false, gravity, class: cls, alt = photos[id] } = Astro.props;
+const widths = [360, 540, 720, 1080];
+const width = 1080;
+const height = Math.round(width / (ratio ?? (id === 'swing-shelf' ? 1080 / 572 : 3 / 4)));
+---
+<img
+  class={cls}
+  src={photoUrl(id, 720, ratio, gravity)}
+  srcset={widths.map((w) => `${photoUrl(id, w, ratio, gravity)} ${w}w`).join(', ')}
+  {sizes} {width} {height} {alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+/>

@@ -1,0 +1,47 @@
+---
+import { rooms } from '../data/rooms.ts';
+import { site } from '../data/site.ts';
+---
+<form class="panel booking" id="booking-form" novalidate data-phone={site.phoneIntl} data-email={site.email}>
+  <div class="field-wrap">
+    <label for="f-name">Your name</label>
+    <input class="field" id="f-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name" />
+    <p class="field-error" id="e-name" hidden></p>
+  </div>
+  <div class="pair">
+    <div class="field-wrap">
+      <label for="f-in">Check in</label>
+      <input class="field num" id="f-in" name="checkIn" type="date" required aria-describedby="e-checkIn" />
+      <p class="field-error" id="e-checkIn" hidden></p>
+    </div>
+    <div class="field-wrap">
+      <label for="f-out">Check out</label>
+      <input class="field num" id="f-out" name="checkOut" type="date" required aria-describedby="e-checkOut" />
+      <p class="field-error" id="e-checkOut" hidden></p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="field-wrap">
+      <label for="f-guests">Guests</label>
+      <select class="field" id="f-guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 or more</option></select>
+    </div>
+    <div class="field-wrap">
+      <label for="f-room">Room</label>
+      <select class="field" id="f-room" name="room">
+        <option value="Any available room">Any room</option>
+        {rooms.map((r) => <option value={r.name} data-slug={r.slug}>{r.name}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="field-wrap">
+    <label for="f-message">Anything we should know? (optional)</label>
+    <textarea class="field" id="f-message" name="message" rows="3" maxlength="600"></textarea>
+  </div>
+  <p class="form-status" role="status"></p>
+  <div class="actions">
+    <button class="btn btn-dark" type="submit" value="whatsapp">Send on WhatsApp</button>
+    <button class="btn btn-line" type="submit" value="email">Send by email</button>
+  </div>
+  <p class="small">Your message opens ready to send. We reply with availability and the rate, and nothing is charged here.</p>
+  <noscript><p class="small">This form needs JavaScript. Please call or email us instead.</p></noscript>
+</form>

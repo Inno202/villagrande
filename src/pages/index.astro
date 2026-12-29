@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Gallery from '../components/Gallery.astro';
+import BookingForm from '../components/BookingForm.astro';
+import { ArrowRight, Pause, Play, Wifi, CarFront, AirVent, Trees, Tv, Coffee, Refrigerator, Croissant, Phone, Mail, MapPin, Clock } from '@lucide/astro';
+import { site } from '../data/site.ts';
+import { rooms } from '../data/rooms.ts';
+import type { PhotoId } from '../data/photos.ts';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const slides: PhotoId[] = ['damask-bed', 'botanical-bed', 'noir-bed', 'garden-palm'];
+const facilities = [
+  { icon: Wifi, name: 'Free Wi-Fi' },
+  { icon: CarFront, name: 'Secure parking on site' },
+  { icon: AirVent, name: 'Air conditioning' },
+  { icon: Trees, name: 'Garden with outdoor seating' },
+  { icon: Tv, name: 'Television with DStv' },
+  { icon: Coffee, name: 'Tea and coffee tray' },
+  { icon: Refrigerator, name: 'Fridge and microwave in selected rooms' },
+  { icon: Croissant, name: 'Breakfast by arrangement' },
+];
+const gallery: PhotoId[] = ['garden-lawn', 'damask-screen', 'botanical-robes', 'marble-vanity', 'swing-shelf', 'noir-mirror', 'damask-lounge', 'damask-bathroom', 'botanical-lounge', 'damask-shower', 'exterior-sign'];
+---
+<Base home title="Villa Grande | Luxury accommodation in Welkom, Free State" description="Individually styled luxury rooms around a palm garden on Stateway in Welkom. Secure parking, free Wi-Fi and air conditioning. Book directly with Villa Grande.">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Luxury accommodation in <span class="gold">Welkom</span></h1>
+      <p>Rooms with a character all their own, set around a palm garden on Stateway.</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="#book">Book your stay</a>
+        <a class="btn btn-ghost" href="#rooms">See the rooms</a>
+      </div>
+    </div>
+    <div class="hero-photos" data-slideshow role="group" aria-label="Photos of Villa Grande">
+      {slides.map((id, i) => <div class="slide" data-active={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}><Photo {id} eager={i === 0} sizes="(min-width: 900px) 52vw, 100vw" /></div>)}
+      <div class="slide-controls" hidden>
+        <button class="icon-btn" type="button" data-pause aria-label="Pause slideshow"><Pause class="i-pause" size={18} aria-hidden="true" /><Play class="i-play" size={18} aria-hidden="true" /></button>
+        {slides.map((_, i) => <button class="dot" type="button" data-go={i} aria-label={`Show photo ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+      </div>
+    </div>
+  </section>
+
+  <form class="wrap quick" id="quick-form" action="#book">
+    <h2>Check availability</h2>
+    <div><label for="q-in">Check in</label><input class="field num" id="q-in" name="checkIn" type="date" /></div>
+    <div><label for="q-out">Check out</label><input class="field num" id="q-out" name="checkOut" type="date" /></div>
+    <div><label for="q-guests">Guests</label><select class="field" id="q-guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 or more</option></select></div>
+    <button class="btn btn-dark" type="submit">Continue</button>
+  </form>
+
+  <section class="wrap about" id="about" aria-labelledby="about-title">
+    <div class="about-copy">
+      <h2 id="about-title" class="h-xl">No two rooms <span class="deep">alike</span></h2>
+      <p>One room is lined in timber and banana leaves. Another sets white linen against a tall black arch. A third is all crystal, silver damask and houndstooth. At Villa Grande you choose a mood as much as a bed.</p>
+      <p>Outside, white wrought-iron tables stand on the lawn between palms, agapanthus and tall old trees. Park inside, take your coffee to the garden and let the day slow down.</p>
+      <a class="btn btn-dark" href="#rooms">Choose your room <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+    <div class="about-photos">
+      <div class="frame"><Photo id="exterior-sign" ratio={4 / 5} gravity="south" sizes="(min-width: 900px) 380px, 60vw" /></div>
+      <div class="frame"><Photo id="garden-lawn" ratio={3 / 4} sizes="(min-width: 900px) 260px, 40vw" /></div>
+    </div>
+  </section>
+
+  <section class="collection" id="rooms" data-stage="botanical" aria-labelledby="rooms-title">
+    <div class="wrap">
+      <div class="collection-head">
+        <h2 id="rooms-title" class="h-lg">The room collection</h2>
+        <div class="tabs" role="tablist" aria-labelledby="rooms-title" hidden>
+          {rooms.map((r, i) => (
+            <button role="tab" type="button" id={`tab-${r.slug}`} aria-controls={`panel-${r.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-room={r.slug}>
+              {r.name.replace('The ', '').replace(' Room', '')}
+              <svg viewBox="0 0 120 14" aria-hidden="true"><path d="M1 3C28 16 52 11 74 7S108 4 119 12C106 6 92 7 76 10 50 15 24 17 1 3Z" /></svg>
+            </button>
+          ))}
+        </div>
+      </div>
+      {rooms.map((r) => (
+        <div class="room" id={`panel-${r.slug}`} role="tabpanel" aria-labelledby={`tab-${r.slug}`}>
+          <a class="frame room-main" href={`${base}/rooms/${r.slug}/`} tabindex="-1" aria-hidden="true"><Photo id={r.main} alt="" ratio={5 / 6} sizes="(min-width: 900px) 600px, 100vw" /></a>
+          <div class="room-copy">
+            <h3>{r.name}</h3>
+            <p>{r.line}</p>
+            <ul>{r.features.slice(0, 4).map((f) => <li>{f}</li>)}</ul>
+            <div class="actions">
+              <a class="btn btn-stage" href={`${base}/rooms/${r.slug}/`} aria-label={`View ${r.name}`}>View room</a>
+              <a class="btn btn-stage-line" href="#book" data-book={r.slug} aria-label={`Ask for rates for ${r.name}`}>Ask for rates</a>
+            </div>
+          </div>
+          <div class="frame room-second"><Photo id={r.second} ratio={4 / 5} sizes="(min-width: 900px) 280px, 1px" /></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap facilities" id="facilities" aria-labelledby="fac-title">
+    <div class="frame"><Photo id="garden-palm" ratio={4 / 5} sizes="(min-width: 900px) 520px, 100vw" /></div>
+    <div>
+      <h2 id="fac-title" class="h-xl">Everything for an <span class="deep">easy stay</span></h2>
+      <ul class="fac-list">
+        {facilities.map(({ icon: Icon, name }) => <li><Icon size={24} stroke-width={1.5} aria-hidden="true" />{name}</li>)}
+      </ul>
+      <dl class="times">
+        <div><dt>Check in</dt><dd class="num">{site.checkIn}</dd></div>
+        <div><dt>Check out</dt><dd class="num">by {site.checkOut}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="gallery-band" id="gallery" aria-labelledby="gal-title">
+    <div class="wrap">
+      <h2 id="gal-title" class="h-xl">Look <span class="deep">around</span></h2>
+      <Gallery ids={gallery} />
+    </div>
+  </section>
+
+  <section class="wrap location" id="location" aria-labelledby="loc-title">
+    <div>
+      <h2 id="loc-title" class="h-xl">On Stateway, in <span class="deep">Welkom</span></h2>
+      <address>{site.street}, {site.suburb}<br />{site.town}, <span class="num">{site.postcode}</span><br />{site.province}, South Africa</address>
+      <a class="btn btn-dark" href={site.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /> Get directions</a>
+    </div>
+    <dl class="near">
+      <div><dt>Goldfields Mall</dt><dd>Shops and restaurants, also on Stateway</dd></div>
+      <div><dt>Phakisa Freeway</dt><dd>The motor racing circuit on the R70 between Welkom and Odendaalsrus</dd></div>
+    </dl>
+  </section>
+
+  <section class="book" id="book" aria-labelledby="book-title">
+    <div class="wrap book-grid">
+      <div class="book-copy">
+        <h2 id="book-title" class="h-xl">Book your <span class="gold">stay</span></h2>
+        <p>Send your dates and we will confirm the room and rate with you directly.</p>
+        <ul class="contacts">
+          <li><a href={`tel:+${site.phoneIntl}`}><Phone size={20} aria-hidden="true" /><span class="num">{site.phoneDisplay}</span></a></li>
+          <li><a href={`mailto:${site.email}`}><Mail size={20} aria-hidden="true" /><span>{site.email}</span></a></li>
+          <li><span><Clock size={20} aria-hidden="true" /><span class="num">Check in {site.checkIn}</span></span></li>
+        </ul>
+      </div>
+      <BookingForm />
+    </div>
+  </section>
+</Base>
