@@ -7,7 +7,7 @@ import ContactForm from '../components/ContactForm.astro';
 import { ArrowRight, Pause, Play, Wifi, CarFront, AirVent, Trees, Tv, Coffee, Refrigerator, Croissant, Phone, Mail, MapPin, Clock } from '@lucide/astro';
 import { site } from '../data/site.ts';
 import { rooms } from '../data/rooms.ts';
-import { rand } from '../lib/booking.ts';
+import { BREAKFAST, rand } from '../lib/booking.ts';
 import type { PhotoId } from '../data/photos.ts';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const slides: PhotoId[] = ['damask-bed', 'botanical-bed', 'noir-bed', 'garden-palm'];
@@ -19,7 +19,7 @@ const facilities = [
   { icon: Tv, name: 'Television with DStv' },
   { icon: Coffee, name: 'Tea and coffee tray' },
   { icon: Refrigerator, name: 'Fridge and microwave in selected rooms' },
-  { icon: Croissant, name: 'Breakfast at an extra charge' },
+  { icon: Croissant, name: `Breakfast, ${rand(BREAKFAST)} per person` },
 ];
 const gallery: PhotoId[] = ['garden-lawn', 'damask-screen', 'botanical-robes', 'marble-vanity', 'swing-shelf', 'noir-mirror', 'damask-lounge', 'damask-bathroom', 'botanical-lounge', 'damask-shower', 'exterior-sign'];
 ---

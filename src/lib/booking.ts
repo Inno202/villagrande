@@ -37,7 +37,11 @@ export function validateStay(s: Stay, today: string): Errors<Stay> {
   else if (!e.checkIn && nights(s.checkIn, s.checkOut) > MAX_NIGHTS) e.checkOut = `For stays over ${MAX_NIGHTS} nights, please contact us.`;
   return e;
 }
-export const total = (rooms: BookableRoom[], n: number) => rooms.reduce((sum, r) => sum + r.rate * n, 0);
+/** Breakfast, per person for each morning of the stay. */
+export const BREAKFAST = 160;
+export const breakfastCost = (guests: number, n: number) => BREAKFAST * guests * n;
+export const total = (rooms: BookableRoom[], n: number, breakfastGuests = 0) =>
+  rooms.reduce((sum, r) => sum + r.rate * n, 0) + breakfastCost(breakfastGuests, n);
 
 /** What still stops this choice of rooms from being booked, or an empty string. */
 export function roomGap(rooms: BookableRoom[], guests: number) {
@@ -76,8 +80,8 @@ export function bookingMessage(ref: string, stay: Stay, rooms: BookableRoom[], g
     `Check out: ${readableDate(stay.checkOut)}`,
     `Stay: ${count(n, 'night')}, ${count(stay.guests, 'guest')}`, '',
     ...rooms.map((r) => `${r.name}: ${rand(r.rate)} x ${n} = ${rand(r.rate * n)}`),
-    `Total: ${rand(total(rooms, n))}`,
-    ...(g.breakfast ? ['Breakfast: yes (extra, please confirm the price)'] : []), '',
+    ...(g.breakfast ? [`Breakfast: ${rand(BREAKFAST)} x ${count(stay.guests, 'guest')} x ${count(n, 'night')} = ${rand(breakfastCost(stay.guests, n))}`] : []),
+    `Total: ${rand(total(rooms, n, g.breakfast ? stay.guests : 0))}`, '',
     `Name: ${g.name.trim()}`, `Phone: ${g.phone.trim()}`,
     ...(g.email.trim() ? [`Email: ${g.email.trim()}`] : []),
     ...(g.note.trim() ? ['', g.note.trim()] : []),

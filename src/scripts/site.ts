@@ -1,4 +1,4 @@
-import { bookingMessage, addDays, contactMessage, count, isoDate, mailUrl, nights, rand, readableDate, reference, roomGap, total, validateContact, validateGuest, validateStay, whatsappUrl, type BookableRoom, type ContactNote } from '../lib/booking.ts';
+import { bookingMessage, breakfastCost, addDays, contactMessage, count, isoDate, mailUrl, nights, rand, readableDate, reference, roomGap, total, validateContact, validateGuest, validateStay, whatsappUrl, type BookableRoom, type ContactNote } from '../lib/booking.ts';
 
 const $ = <T extends Element>(s: string, root: ParentNode = document) => root.querySelector<T>(s);
 const $$ = <T extends Element>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
@@ -203,16 +203,19 @@ if (page) {
     put('out', ok ? readableDate(s.checkOut) : '-');
     put('stay', ok ? `${count(n, 'night')}, ${count(s.guests, 'guest')}` : '-');
     const list = $('[data-sum="rooms"]')!;
-    list.replaceChildren(...chosen().map((r) => {
+    const eats = control(guestForm, 'breakfast').checked;
+    const lines = chosen().map((r) => [r.name, r.rate * n] as const);
+    if (eats) lines.push([`Breakfast for ${s.guests}`, breakfastCost(s.guests, n)]);
+    list.replaceChildren(...lines.map(([name, cost]) => {
       const li = document.createElement('li');
       const a = document.createElement('span');
       const b = document.createElement('span');
-      a.textContent = r.name;
-      b.textContent = n ? rand(r.rate * n) : '';
+      a.textContent = name;
+      b.textContent = n ? rand(cost) : '';
       li.append(a, b);
       return li;
     }));
-    put('total', rand(total(chosen(), n)));
+    put('total', rand(total(chosen(), n, eats ? s.guests : 0)));
     const gap = ok ? roomGap(chosen(), s.guests) : 'Check your dates.';
     put('hint', gap);
     // The choice lives in the address, so Back, Refresh and a look at a room page all keep it.
@@ -251,6 +254,7 @@ if (page) {
 
   stayForm.addEventListener('submit', (e) => e.preventDefault());
   stayForm.addEventListener('change', render);
+  control(guestForm, 'breakfast').addEventListener('change', render);
   for (const b of $$<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => {
     const slug = b.dataset.pick!;
     picked.has(slug) ? picked.delete(slug) : picked.add(slug);

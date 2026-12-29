@@ -42,7 +42,11 @@ test('booking message carries every detail and the right sums', () => {
   const ref = reference(stay.checkIn, new Uint8Array([0, 30, 31, 255]));
   assert.match(ref, /^VG-0130-[A-Z2-9]{4}$/);
   const m = bookingMessage(ref, { ...stay, guests: 4 }, two, { ...guest, breakfast: true, note: 'Late' }).replace(/\u00a0/g, ' ');
-  for (const s of [ref, '3 nights, 4 guests', 'Room A: R1 900 x 3 = R5 700', 'Total: R10 200', 'Breakfast', 'Lerato', '082 123 4567', 'around 15:00', 'Late']) assert.ok(m.includes(s), s);
+  for (const s of [ref, '3 nights, 4 guests', 'Room A: R1 900 x 3 = R5 700', 'Breakfast: R160 x 4 guests x 3 nights = R1 920', 'Total: R12 120', 'Lerato', '082 123 4567', 'around 15:00', 'Late']) assert.ok(m.includes(s), s);
+});
+test('breakfast is left out unless asked for', () => {
+  const m = bookingMessage('X', stay, two, guest).replace(/\u00a0/g, ' ');
+  assert.ok(m.includes('Total: R10 200') && !m.includes('Breakfast'));
 });
 test('links survive special characters', () => {
   const t = 'Tea & coffee? #1 +2';
