@@ -82,9 +82,8 @@ main:focus, h2:focus { outline: none; box-shadow: none; }
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); }
 .header-row { display: flex; align-items: center; justify-content: space-between; height: var(--head); }
 .brand { display: flex; align-items: center; gap: 0.7rem; min-height: 46px; text-decoration: none; }
-.brand img { width: 74px; }
-.brand-name { font: 400 1.6rem/1 var(--serif); color: var(--navy); white-space: nowrap; }
-.brand-name small { display: block; margin-top: 3px; font: 500 0.65rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--soft); }
+.brand-name { font: 400 2rem/1 var(--serif); color: var(--navy); white-space: nowrap; }
+.brand-name small { display: block; margin-top: 4px; font: 500 0.8rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--gold-text); }
 .site-nav a:not(.btn) { display: flex; align-items: center; min-height: 48px; font: 500 1rem/1 var(--sans); text-decoration: none; }
 .site-nav a:not(.btn):hover { color: var(--gold-text); }
 .site-nav [aria-current=page]:not(.btn) { color: var(--gold-text); }
