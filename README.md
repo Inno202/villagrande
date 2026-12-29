@@ -36,4 +36,6 @@ Then list it in `src/data/photos.ts` and use it in a room or the gallery.
 
 ## Going live
 
-Set `SITE_URL` to the real address when building, so canonical links and the sitemap are created. Set `BASE_PATH` as well if the site sits in a sub-folder. `public/_headers` holds the security headers for Netlify and Cloudflare Pages; other hosts need the same values in their own settings.
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/deploy.yml`. If any test fails, the live site stays as it was.
+
+The address and sub-folder come from the repository's Pages settings, so adding a custom domain there needs no code change, only a new run of the workflow. GitHub Pages cannot send custom headers, so the security policy is also in the page itself (`src/layouts/Base.astro`). `public/_headers` applies only on Netlify or Cloudflare Pages.
